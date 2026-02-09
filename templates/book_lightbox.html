@@ -1,0 +1,128 @@
+<!-- templates/book_lightbox.html -->
+<style>
+  .lb-grid{
+    display:grid;
+    grid-template-columns: 240px 1fr;
+    gap: 14px;
+    align-items:start;
+  }
+
+  .lb-cover{
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #f3f3f3;
+    aspect-ratio: 2 / 3;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .lb-cover img{
+    width:100%;
+    height:100%;
+    object-fit: cover;
+    object-position:center;
+    display:block;
+  }
+
+  .lb-no-cover{
+    color: rgba(0,0,0,0.45);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    font-weight: 600;
+    padding: 10px;
+    text-align: center;
+  }
+
+  .lb-title{
+    margin: 0 0 10px 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .lb-row{
+    margin: 6px 0;
+    color: var(--meta);
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .lb-row .k{ font-weight: 600; }
+  .lb-row .v{ font-weight: 400; }
+
+  .lb-summary{
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+
+  .lb-summary .k{
+    font-weight: 600;
+    color: var(--meta);
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+
+  .lb-summary p{
+    margin: 0;
+    color: var(--meta);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 740px){
+    .lb-grid{ grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="lb-grid">
+  <div class="lb-cover">
+    {% if b.cover_url %}
+      <img src="{{ b.cover_url }}" alt="Cover for {{ b.title }}">
+    {% else %}
+      <div class="lb-no-cover">No cover</div>
+    {% endif %}
+  </div>
+
+  <div>
+    <h3 class="lb-title">{{ b.title }}</h3>
+
+    <div class="lb-row"><span class="k">Author:</span> <span class="v">{{ b.author_name }}</span></div>
+    <div class="lb-row"><span class="k">ISBN:</span> <span class="v">{{ b.isbn }}</span></div>
+
+    {% if b.publication_year %}
+      <div class="lb-row"><span class="k">Year (DB):</span> <span class="v">{{ b.publication_year }}</span></div>
+    {% endif %}
+
+    {% if b.first_publish_year %}
+      <div class="lb-row"><span class="k">First publish:</span> <span class="v">{{ b.first_publish_year }}</span></div>
+    {% endif %}
+
+    {% if b.isbn13 %}
+      <div class="lb-row"><span class="k">ISBN-13:</span> <span class="v">{{ b.isbn13 }}</span></div>
+    {% endif %}
+
+    {% if b.publishers and b.publishers|length > 0 %}
+      <div class="lb-row"><span class="k">Publishers:</span> <span class="v">{{ b.publishers|join(", ") }}</span></div>
+    {% endif %}
+
+    <div class="lb-summary">
+      <div class="k">Summary</div>
+      {% if b.summary %}
+        <p class="v">{{ b.summary }}</p>
+      {% else %}
+        <p class="v">No summary available.</p>
+      {% endif %}
+    </div>
+
+    {% if b.ol_url %}
+      <p style="margin-top:12px;">
+        <a class="btn" href="{{ b.ol_url }}" target="_blank" rel="noopener">Open in Open Library</a>
+      </p>
+    {% endif %}
+  </div>
+</div>

@@ -1,0 +1,145 @@
+<!-- templates/base.html -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>{% block title %}books books books{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Roboto -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    >
+
+    <style>
+      :root {
+        --bg: #e4e2dd;        
+        --panel: #f6f4ef;     
+        --accent: #0052c9; 
+        --text: #111111;
+        --meta: #3f3f3f;
+        --muted: #5a5a5a;
+        --line: rgba(0, 0, 0, 0.10);
+        --line-strong: rgba(0, 0, 0, 0.16);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Roboto", system-ui, -apple-system, Segoe UI, Arial, sans-serif;
+      }
+
+      a { color: var(--text); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+
+      .wrap {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 28px 22px 40px;
+      }
+
+      header {
+        padding-bottom: 14px;
+        margin-bottom: 18px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .brand {
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        text-transform: lowercase;
+        line-height: 1.1;
+      }
+
+      /* Shared UI primitives (used by add forms + lightbox button) */
+      .section {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 16px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--line-strong);
+        background: transparent;
+        color: var(--text);
+        font-weight: 600;
+        font-size: 13px;
+        line-height: 1;
+        cursor: pointer;
+        transition: background 120ms ease, border-color 120ms ease;
+        text-decoration: none;
+      }
+
+      .btn:hover {
+        background: rgba(0, 0, 0, 0.04);
+        border-color: rgba(0, 0, 0, 0.22);
+        text-decoration: none;
+      }
+
+      label {
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        display: block;
+        margin: 0 0 6px 0;
+      }
+
+      input, select {
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--line-strong);
+        background: #fff;
+        color: var(--text);
+        font-size: 13px;
+        min-height: 38px;
+        outline: none;
+        width: 100%;
+      }
+
+      .field { margin-bottom: 12px; max-width: 520px; }
+
+      .notice {
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .notice.error { border-color: #cc0000; color: #cc0000; }
+
+      @media (max-width: 560px) {
+        .wrap { padding: 18px 14px 30px; }
+        .brand { font-size: 26px; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="brand">books books books</div>
+      </header>
+
+      {% block content %}{% endblock %}
+    </div>
+  </body>
+</html>
