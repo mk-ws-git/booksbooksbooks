@@ -9,12 +9,13 @@ from datetime import datetime
 from dataclasses import dataclass
 from typing import Optional, List, Dict, Any
 
-from flask import Flask, render_template, request, redirect, url_for, abort
+from flask import Flask, render_template, request, redirect, url_for, abort, flash
 from sqlalchemy.exc import IntegrityError
 
 from data_models import db, Author, Book
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY", "book-alchemy-dev-key")
 
 # ----------------------------
 # Configuration
@@ -208,30 +209,26 @@ def fetch_openlibrary_description(ol_url: Optional[str]) -> str:
 # ----------------------------
 @app.route("/add_author", methods=["GET", "POST"])
 def add_author():
-    message = ""
-    error = ""
-
     if request.method == "POST":
         name = request.form.get("name", "").strip()
         birth_date = parse_date(request.form.get("birth_date", "").strip())
         date_of_death = parse_date(request.form.get("date_of_death", "").strip())
 
         if not name:
-            error = "Author name is required."
+            flash("Author name is required.", "error")
+        elif Author.query.filter(db.func.lower(Author.name) == name.lower()).first():
+            flash(f"An author named '{name}' already exists.", "error")
         else:
             author = Author(name=name, birth_date=birth_date, date_of_death=date_of_death)
             db.session.add(author)
             db.session.commit()
-            message = f"Author '{name}' added successfully."
+            flash(f"Author '{name}' added successfully.", "success")
 
-    return render_template("add_author.html", message=message, error=error)
+    return render_template("add_author.html")
 
 
 @app.route("/add_book", methods=["GET", "POST"])
 def add_book():
-    message = ""
-    error = ""
-
     authors = Author.query.order_by(Author.name.asc()).all()
 
     if request.method == "POST":
@@ -243,19 +240,21 @@ def add_book():
         author_id_raw = request.form.get("author_id", "").strip()
 
         publication_year = None
+        year_error = False
         if publication_year_raw:
             if publication_year_raw.isdigit():
                 publication_year = int(publication_year_raw)
             else:
-                error = "Publication year must be a number."
+                flash("Publication year must be a number.", "error")
+                year_error = True
 
-        if not error:
+        if not year_error:
             if not isbn or not title or not author_id_raw:
-                error = "ISBN, title, and author are required."
+                flash("ISBN, title, and author are required.", "error")
             else:
                 existing = Book.query.filter_by(isbn=isbn).first()
                 if existing:
-                    error = f"A book with ISBN {isbn} already exists."
+                    flash(f"A book with ISBN {isbn} already exists.", "error")
                 else:
                     book = Book(
                         isbn=isbn,
@@ -267,14 +266,14 @@ def add_book():
 
                     try:
                         db.session.commit()
-                        message = f"Book '{title}' added successfully."
+                        flash(f"Book '{title}' added successfully.", "success")
                     except IntegrityError:
                         db.session.rollback()
-                        error = f"A book with ISBN {isbn} already exists."
+                        flash(f"A book with ISBN {isbn} already exists.", "error")
 
         authors = Author.query.order_by(Author.name.asc()).all()
 
-    return render_template("add_book.html", authors=authors, message=message, error=error)
+    return render_template("add_book.html", authors=authors)
 
 
 @app.route("/book/<int:book_id>/delete", methods=["POST"])
@@ -286,13 +285,13 @@ def delete_book(book_id):
     title = book.title
     db.session.delete(book)
     db.session.commit()
+    flash(f"“{title}” has been deleted from your library.", "success")
 
-    return redirect(url_for("home", message=f"Deleted “{title}”."))
+    return redirect(url_for("home"))
 
 
 @app.route("/")
 def home():
-    message = request.args.get("message", "")
     sort = request.args.get("sort", "title")
     q = request.args.get("q", "").strip()
 
@@ -362,7 +361,6 @@ def home():
         sort=sort,
         q=q,
         no_results=no_results,
-        message=message,
         book_count=book_count,
         author_count=author_count,
     )

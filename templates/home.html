@@ -336,10 +336,6 @@
 
 
   <section>
-    {% if message %}
-      <div class="notice">{{ message }}</div>
-    {% endif %}
-
     <div class="grid">
       {% for b in books %}
         <div class="tile">
@@ -388,7 +384,8 @@
             {% endif %}
 
             <form action="/book/{{ b.id }}/delete" method="POST" style="margin-top:8px;">
-              <button class="btn btn-sm" type="submit">Delete Book</button>
+              <button class="btn btn-sm" type="submit"
+                onclick="return confirm('Delete &quot;{{ b.title }}&quot;? This cannot be undone.')">Delete Book</button>
             </form>
           </div>
         </div>
